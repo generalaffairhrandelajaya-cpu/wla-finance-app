@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WLA Finance — CV Andela Jaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark">AJ</div>
+      <h1>Workload Analysis Finance</h1>
+      <p class="muted">CV Andela Jaya — Pencatatan Transparan &amp; Analisis Kapasitas</p>
+
+      <form id="loginForm" class="stack-md">
+        <label class="field">
+          <span>Nama Karyawan</span>
+          <select id="loginUser" required>
+            <option value="">Memuat daftar nama...</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>PIN Akses</span>
+          <input id="loginPin" type="password" inputmode="numeric" maxlength="8" placeholder="4–8 digit" required />
+        </label>
+        <button type="submit" id="btnLogin" class="btn btn-primary w-full">Masuk</button>
+      </form>
+      <p class="footnote">Hanya untuk perangkat dan akun kerja terdaftar. Data dijaga sesuai UU PDP &amp; PP 33/2026.</p>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-dot">AJ</div>
+        <div>
+          <div class="top-title">WLA Finance</div>
+          <div id="userMeta" class="top-sub"></div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnFlushQueue" class="btn btn-outline btn-sm hidden">Sinkron Antrean</button>
+        <button id="btnOpenLog" class="btn btn-primary btn-sm">+ Time Log</button>
+        <button id="btnOpenAw" class="btn btn-outline btn-sm">Ringkasan AW</button>
+        <button id="btnLogout" class="btn btn-ghost btn-sm">Keluar</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="toolbar">
+        <nav class="tabs" role="tablist">
+          <button class="tab active" data-tab="dashboard">Dashboard Kapasitas</button>
+          <button class="tab" data-tab="logs">Riwayat Time Log</button>
+        </nav>
+        <div class="filters">
+          <input type="month" id="filterPeriode" aria-label="Periode Bulan" />
+          <select id="filterCabang" class="hidden" aria-label="Filter Cabang">
+            <option value="ALL">Semua Cabang</option>
+            <option value="Cirebon">Cirebon</option>
+            <option value="Malang">Malang</option>
+          </select>
+          <button id="btnRefresh" class="btn btn-ghost btn-sm" title="Muat ulang data terbaru">Muat Ulang</button>
+        </div>
+      </div>
+
+      <div id="cacheBadge" class="status-line"></div>
+
+      <!-- TAB DASHBOARD -->
+      <section id="tabDashboard">
+        <div id="kpiGrid" class="kpi-grid"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Beban per Kategori Tugas</h3>
+            <div id="chartCategory" class="bars"></div>
+          </div>
+          <div class="card">
+            <h3>Pemicu &amp; Lokasi Kerja</h3>
+            <div id="chartPemicu" class="bars"></div>
+            <hr class="sep" />
+            <div id="chartLokasi" class="bars"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Utilisasi Staf &amp; Pembanding ActivityWatch</h3>
+            <span class="badge-soft" id="awStatusBadge"></span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Cabang</th>
+                  <th>Log (Jam)</th>
+                  <th>Rumah (Jam)</th>
+                  <th>Interupsi</th>
+                  <th>Rework</th>
+                  <th>AW Aktif</th>
+                  <th>AW Idle</th>
+                  <th>Utilisasi</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="staffTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Distribusi Kategori Aplikasi (ActivityWatch Lokal)</h3>
+          <div id="chartAw" class="bars"></div>
+        </div>
+      </section>
+
+      <!-- TAB LOGS -->
+      <section id="tabLogs" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3>Riwayat Pencatatan Time Log</h3>
+            <span id="logsCount" class="muted"></span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Nama</th>
+                  <th>Kategori</th>
+                  <th>Aktivitas</th>
+                  <th>Pemicu</th>
+                  <th>Vol</th>
+                  <th>Menit</th>
+                  <th>Lokasi</th>
+                  <th>Kendala</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL TAMBAH TIME LOG -->
+  <div id="modalLog" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Catat Time Log Harian</h2>
+        <button class="btn btn-ghost btn-sm" data-close="modalLog">Tutup</button>
+      </div>
+      <form id="logForm" class="stack-sm">
+        <div class="row-2">
+          <label class="field"><span>Tanggal</span><input id="logTanggal" type="date" required /></label>
+          <label class="field"><span>Lokasi Pengerjaan</span><select id="logLokasi" required></select></label>
+        </div>
+        <div class="row-2">
+          <label class="field"><span>Kategori</span><select id="logKategori" required></select></label>
+          <label class="field"><span>Jenis Pemicu</span><select id="logPemicu" required></select></label>
+        </div>
+        <label class="field"><span>Aktivitas Spesifik</span><input id="logAktivitas" maxlength="160" placeholder="Misal: Rekap collplan balikan 12 toko" required /></label>
+        <div class="row-2">
+          <label class="field"><span>Volume (opsional)</span><input id="logVolume" type="number" min="0" value="1" /></label>
+          <label class="field"><span>Durasi (menit)</span><input id="logDurasi" type="number" min="1" max="720" required /></label>
+        </div>
+        <label class="field"><span>Kendala / Peluang Otomasi</span><textarea id="logKendala" rows="2" maxlength="250" placeholder="Misal: Format rekap cabang berbeda"></textarea></label>
+        <button type="submit" id="btnSaveLog" class="btn btn-primary w-full">Simpan Time Log</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ACTIVITYWATCH -->
+  <div id="modalAw" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Kirim Ringkasan ActivityWatch Lokal</h2>
+        <button class="btn btn-ghost btn-sm" data-close="modalAw">Tutup</button>
+      </div>
+      <div class="notice-box">
+        <strong>Privasi Terjaga:</strong> File diproses di browser kamu. Judul jendela, isi dokumen, URL situs, dan ketikan <strong>langsung dibuang</strong> sebelum dikirim—hanya kategori aplikasi dan menit aktif/idle yang disimpan.
+      </div>
+      <div id="consentBox" class="consent-box hidden">
+        <p>Sebelum mengunggah ringkasan, nyatakan persetujuan atas pemberitahuan pengukuran aktivitas kerja sementara (UU PDP &amp; PP 33/2026).</p>
+        <label class="check-row"><input type="checkbox" id="chkConsent" /> <span>Saya memahami tujuan pengukuran kapasitas WLA, batas retensi log, dan hak akses data.</span></label>
+        <button id="btnSubmitConsent" class="btn btn-primary btn-sm">Simpan Persetujuan</button>
+      </div>
+      <div id="awUploadArea" class="stack-sm">
+        <div class="row-2">
+          <label class="field"><span>Filter Mulai</span><input id="awStart" type="date" /></label>
+          <label class="field"><span>Filter Sampai</span><input id="awEnd" type="date" /></label>
+        </div>
+        <label class="field">
+          <span>Unggah File Ekspor JSON ActivityWatch</span>
+          <input id="awFile" type="file" accept="application/json,.json" />
+        </label>
+        <button type="button" id="btnTryLocalAw" class="btn btn-outline btn-sm">Coba Tarik dari localhost:5600</button>
+        <div id="awPreview" class="preview-box hidden"></div>
+        <button type="button" id="btnSendAw" class="btn btn-primary w-full" disabled>Kirim Ringkasan Bersih</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/config.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/js/aw-client.js" defer></script>
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
