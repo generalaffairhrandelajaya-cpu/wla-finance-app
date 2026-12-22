@@ -1,0 +1,8 @@
+{
+  "name": "wla-finance-andela-jaya",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  }
+}
